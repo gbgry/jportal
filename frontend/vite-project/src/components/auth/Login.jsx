@@ -1,10 +1,14 @@
 import React, { useState } from "react";
+import axios from "axios";
+import { toast } from "sonner";
+import { Link, useNavigate } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import Navbar from "../shared/Navbar";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { RadioGroup } from "../ui/radio-group";
 import { Button } from "../ui/button";
-import { Link } from "react-router-dom";
+import { USER_API_END_POINT } from "../../utils/constant";
 
 const Login = () => {
   const [input, setInput] = useState({
@@ -12,14 +16,33 @@ const Login = () => {
     password: "",
     role: "",
   });
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const changeEventHandler = (e) => {
     setInput({ ...input, [e.target.name]: e.target.value });
   };
 
-  const submitHandler = (e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
-    console.log(input); // API call goes here in Day 4
+
+    try {
+      setLoading(true);
+      const res = await axios.post(`${USER_API_END_POINT}/login`, input, {
+        headers: { "Content-Type": "application/json" },
+        withCredentials: true,
+      });
+
+      if (res.data?.success) {
+        toast.success(res.data.message || "Logged in");
+        navigate("/");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error(error?.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,42 +56,49 @@ const Login = () => {
           <h1 className="font-bold text-xl mb-5">Login</h1>
 
           <div className="my-2">
-            <Label>Email</Label>
+            <Label htmlFor="login-email">Email</Label>
             <Input
+              id="login-email"
               type="email"
               value={input.email}
               name="email"
               onChange={changeEventHandler}
               placeholder="patel@gmail.com"
+              required
             />
           </div>
 
           <div className="my-2">
-            <Label>Password</Label>
+            <Label htmlFor="login-password">Password</Label>
             <Input
+              id="login-password"
               type="password"
               value={input.password}
               name="password"
               onChange={changeEventHandler}
               placeholder="••••••••"
+              required
             />
           </div>
 
-          <div className="flex items-center justify-between">
-            <RadioGroup className="flex items-center gap-4 my-5">
+          <div className="flex items-center justify-between my-4">
+            <RadioGroup className="flex items-center gap-4">
               <div className="flex items-center space-x-2">
                 <Input
+                  id="login-student"
                   type="radio"
                   name="role"
                   value="student"
                   checked={input.role === "student"}
                   onChange={changeEventHandler}
                   className="cursor-pointer"
+                  required
                 />
-                <Label htmlFor="r1">Student</Label>
+                <Label htmlFor="login-student">Student</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <Input
+                  id="login-recruiter"
                   type="radio"
                   name="role"
                   value="recruiter"
@@ -76,14 +106,22 @@ const Login = () => {
                   onChange={changeEventHandler}
                   className="cursor-pointer"
                 />
-                <Label htmlFor="r2">Recruiter</Label>
+                <Label htmlFor="login-recruiter">Recruiter</Label>
               </div>
             </RadioGroup>
           </div>
 
-          <Button type="submit" className="w-full my-4">
-            Login
-          </Button>
+          {loading ? (
+            <Button className="w-full my-4" disabled>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Please wait
+            </Button>
+          ) : (
+            <Button type="submit" className="w-full my-4">
+              Login
+            </Button>
+          )}
+
           <span className="text-sm">
             Don&apos;t have an account?{" "}
             <Link to="/signup" className="text-blue-600">
