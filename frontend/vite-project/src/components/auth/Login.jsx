@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { Loader2 } from "lucide-react";
 import Navbar from "../shared/Navbar";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { RadioGroup } from "../ui/radio-group";
 import { Button } from "../ui/button";
+import { setLoading, setUser } from "../../redux/authSlice";
 import { USER_API_END_POINT } from "../../utils/constant";
 
 const Login = () => {
@@ -16,7 +18,9 @@ const Login = () => {
     password: "",
     role: "",
   });
-  const [loading, setLoading] = useState(false);
+
+  const { loading } = useSelector((store) => store.auth);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const changeEventHandler = (e) => {
@@ -27,13 +31,14 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      setLoading(true);
+      dispatch(setLoading(true));
       const res = await axios.post(`${USER_API_END_POINT}/login`, input, {
         headers: { "Content-Type": "application/json" },
         withCredentials: true,
       });
 
       if (res.data?.success) {
+        dispatch(setUser(res.data.user));
         toast.success(res.data.message || "Logged in");
         navigate("/");
       }
@@ -41,7 +46,7 @@ const Login = () => {
       console.error(error);
       toast.error(error?.response?.data?.message || "Login failed");
     } finally {
-      setLoading(false);
+      dispatch(setLoading(false));
     }
   };
 

@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { Loader2 } from "lucide-react";
 import Navbar from "../shared/Navbar";
 import { Label } from "../ui/label";
 import { Input } from "../ui/input";
 import { RadioGroup } from "../ui/radio-group";
 import { Button } from "../ui/button";
+import { setLoading } from "../../redux/authSlice";
 import { USER_API_END_POINT } from "../../utils/constant";
 
 const Signup = () => {
@@ -19,7 +21,9 @@ const Signup = () => {
     role: "",
     file: null,
   });
-  const [loading, setLoading] = useState(false);
+
+  const { loading } = useSelector((store) => store.auth);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const changeEventHandler = (e) => {
@@ -40,11 +44,11 @@ const Signup = () => {
     formData.append("password", input.password);
     formData.append("role", input.role);
     if (input.file) {
-      formData.append("file", input.file);
+      formData.append("file", input.file); // Must match backend multer .single("file")
     }
 
     try {
-      setLoading(true);
+      dispatch(setLoading(true));
       const res = await axios.post(`${USER_API_END_POINT}/register`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
         withCredentials: true,
@@ -58,7 +62,7 @@ const Signup = () => {
       console.error(error);
       toast.error(error?.response?.data?.message || "Signup failed");
     } finally {
-      setLoading(false);
+      dispatch(setLoading(false));
     }
   };
 
