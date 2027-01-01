@@ -1,16 +1,20 @@
 import React from "react";
-import Navbar from "./shared/Navbar.jsx";
-import HeroSection from "./HeroSection.jsx";
-import CategoryCarousel from "./CategoryCarousel.jsx";
+import Navbar from "./shared/Navbar";
+import HeroSection from "./HeroSection";
+import CategoryCarousel from "./CategoryCarousel";
+import LatestJobs from "./LatestJobs";
+import Footer from "./shared/Footer";
 
-function Home() {
+const Home = () => {
   return (
     <div>
       <Navbar />
       <HeroSection />
       <CategoryCarousel />
+      <LatestJobs />
+      <Footer />
     </div>
   );
-}
+};
 
 export default Home;
